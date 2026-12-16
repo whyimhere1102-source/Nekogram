@@ -21,7 +21,7 @@ jobs:
 
       - name: Configure Signing, Firebase Stub & API Keys
         run: |
-          printf "storeFile=%s/release.keystore\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n" \
+          printf "storeFile=%s/release.keystore\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\nMAPS_API_KEY=dummy_maps_key\n" \
             "${{ github.workspace }}" \
             "${{ secrets.KEYSTORE_PASSWORD }}" \
             "${{ secrets.KEY_ALIAS }}" \
@@ -60,6 +60,20 @@ jobs:
 
           sed -i "s/APP_ID = .*/APP_ID = ${{ secrets.APP_ID }};/" TMessagesProj/src/main/java/tw/nekomimi/nekogram/Extra.java
           sed -i "s/APP_HASH = .*/APP_HASH = \"${{ secrets.APP_HASH }}\";/" TMessagesProj/src/main/java/tw/nekomimi/nekogram/Extra.java
+
+          python3 -c '
+          import re
+          for path in ["TMessagesProj_App/build.gradle", "TMessagesProj/build.gradle"]:
+              try:
+                  with open(path, "r") as f:
+                      content = f.read()
+                  new_content = re.sub(r"manifestPlaceholders\s*=\s*\[.*?\]", "manifestPlaceholders = [MAPS_API_KEY: \"dummy_key\", appAuthRedirectScheme: \"tw.nekomimi.nekogram\"]", content, flags=re.DOTALL)
+                  new_content = re.sub(r"manifestPlaceholders\.put\(([^,]+),\s*[^)]+\)", r"manifestPlaceholders.put(\1, \"dummy_key\")", new_content)
+                  with open(path, "w") as f:
+                      f.write(new_content)
+              except FileNotFoundError:
+                  pass
+          '
 
       - name: Build Release APK
         run: |
