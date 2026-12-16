@@ -92,11 +92,11 @@ jobs:
             -Dorg.gradle.jvmargs="-Xmx10g -XX:MaxMetaspaceSize=2g"
 
 
+      - name: Find APK
+        run: find . -name "*.apk"
+
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: Nekogram-Clean-APK
-          path: |
-            **/*.apk
-            !**/*-unaligned.apk
-            !**/intermediates/**
+          path: "**/*.apk"
