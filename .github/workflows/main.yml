@@ -62,6 +62,7 @@ jobs:
             "configuration_version": "1"
           }
           EOF
+          cp TMessagesProj/google-services.json TMessagesProj_App/google-services.json
 
           sed -i "s/APP_ID = .*/APP_ID = ${{ secrets.APP_ID }};/" TMessagesProj/src/main/java/tw/nekomimi/nekogram/Extra.java
           sed -i "s/APP_HASH = .*/APP_HASH = \"${{ secrets.APP_HASH }}\";/" TMessagesProj/src/main/java/tw/nekomimi/nekogram/Extra.java
