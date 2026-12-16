@@ -96,4 +96,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: Nekogram-Clean-APK
-          path: TMessagesProj_App/build/outputs/apk/**/*.apk
+          path: |
+            **/*.apk
+            !**/*-unaligned.apk
+            !**/intermediates/**
