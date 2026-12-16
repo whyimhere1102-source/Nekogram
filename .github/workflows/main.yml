@@ -1,6 +1,4 @@
-yaml
 name: Build Clean Nekogram APK
-
 on:
   workflow_dispatch:
 
