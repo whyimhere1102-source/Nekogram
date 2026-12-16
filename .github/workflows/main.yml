@@ -21,25 +21,34 @@ jobs:
 
       - name: Configure Signing, Firebase Stub & API Keys
         run: |
-          cat <<EOF > local.properties
-          storeFile=${{ github.workspace }}/release.keystore
-          storePassword=${{ secrets.KEYSTORE_PASSWORD }}
-          keyAlias=${{ secrets.KEY_ALIAS }}
-          keyPassword=${{ secrets.KEY_PASSWORD }}
-          EOF
-          cat <<EOF > TMessagesProj_App/google-services.json
+          printf "storeFile=%s/release.keystore\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n" \
+            "${{ github.workspace }}" \
+            "${{ secrets.KEYSTORE_PASSWORD }}" \
+            "${{ secrets.KEY_ALIAS }}" \
+            "${{ secrets.KEY_PASSWORD }}" > local.properties
+
+          cat <<'EOF' > TMessagesProj/google-services.json
           {
             "project_info": {
-              "project_number": "000000000000",
+              "project_number": "100000000000",
               "project_id": "nekogram-clean",
               "storage_bucket": "https://appspot.com"
             },
             "client": [
               {
                 "client_info": {
-                  "mobilesdk_app_id": "1:000000000000:android:0000000000000000",
+                  "mobilesdk_app_id": "1:100000000000:android:1111111111111111",
                   "android_client_info": {
                     "package_name": "tw.nekomimi.nekogram"
+                  }
+                },
+                "api_key": [{ "current_key": "AIzaSyDummyKeyForCleanBuild000000000" }]
+              },
+              {
+                "client_info": {
+                  "mobilesdk_app_id": "1:100000000000:android:2222222222222222",
+                  "android_client_info": {
+                    "package_name": "tw.nekomimi.nekogram.beta"
                   }
                 },
                 "api_key": [{ "current_key": "AIzaSyDummyKeyForCleanBuild000000000" }]
@@ -48,13 +57,14 @@ jobs:
             "configuration_version": "1"
           }
           EOF
+
           sed -i "s/APP_ID = .*/APP_ID = ${{ secrets.APP_ID }};/" TMessagesProj/src/main/java/tw/nekomimi/nekogram/Extra.java
           sed -i "s/APP_HASH = .*/APP_HASH = \"${{ secrets.APP_HASH }}\";/" TMessagesProj/src/main/java/tw/nekomimi/nekogram/Extra.java
 
       - name: Build Release APK
         run: |
           chmod +x gradlew
-          ./gradlew assembleRelease --no-daemon
+          ./gradlew :TMessagesProj_App:assembleRelease --no-daemon --stacktrace
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
