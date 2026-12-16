@@ -1,7 +1,6 @@
 name: Build Clean Nekogram APK
 on:
   workflow_dispatch:
-
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -18,9 +17,9 @@ jobs:
           distribution: 'temurin'
 
       - name: Decode Keystore
-        run: echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > release.keystore
+        run: echo "${{ secrets.KEYSTORE_BASE64 }}" | tr -d '\n\r' | base64 -d > release.keystore
 
-      - name: Configure Signing & API Keys
+      - name: Configure Signing, Firebase Stub & API Keys
         run: |
           cat <<EOF > local.properties
           storeFile=${{ github.workspace }}/release.keystore
@@ -28,13 +27,34 @@ jobs:
           keyAlias=${{ secrets.KEY_ALIAS }}
           keyPassword=${{ secrets.KEY_PASSWORD }}
           EOF
+          cat <<EOF > TMessagesProj_App/google-services.json
+          {
+            "project_info": {
+              "project_number": "000000000000",
+              "project_id": "nekogram-clean",
+              "storage_bucket": "https://appspot.com"
+            },
+            "client": [
+              {
+                "client_info": {
+                  "mobilesdk_app_id": "1:000000000000:android:0000000000000000",
+                  "android_client_info": {
+                    "package_name": "tw.nekomimi.nekogram"
+                  }
+                },
+                "api_key": [{ "current_key": "AIzaSyDummyKeyForCleanBuild000000000" }]
+              }
+            ],
+            "configuration_version": "1"
+          }
+          EOF
           sed -i "s/APP_ID = .*/APP_ID = ${{ secrets.APP_ID }};/" TMessagesProj/src/main/java/tw/nekomimi/nekogram/Extra.java
           sed -i "s/APP_HASH = .*/APP_HASH = \"${{ secrets.APP_HASH }}\";/" TMessagesProj/src/main/java/tw/nekomimi/nekogram/Extra.java
 
       - name: Build Release APK
         run: |
           chmod +x gradlew
-          ./gradlew assembleNoGcmRelease --no-daemon
+          ./gradlew assembleRelease --no-daemon
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
