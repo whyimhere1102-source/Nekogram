@@ -89,10 +89,8 @@ jobs:
           chmod +x gradlew
           ./gradlew :TMessagesProj_App:assembleRelease --no-daemon --max-workers=2 \
             -Pandroid.injected.build.abi=arm64-v8a \
-            -Dorg.gradle.jvmargs="-Xmx10g -XX:MaxMetaspaceSize=2g" \
-            -x uploadSentryNativeSymbolsForRelease \
-            -x sentryBundleSourcesRelease \
-            -x sentryCollectSourcesRelease
+            -Dorg.gradle.jvmargs="-Xmx10g -XX:MaxMetaspaceSize=2g"
+
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
